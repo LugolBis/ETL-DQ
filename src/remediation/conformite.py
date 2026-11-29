@@ -15,15 +15,22 @@ def to_upper(expr: pl.Expr) -> pl.Expr:
     # Met tout en majuscules
     return expr.str.to_uppercase()
 
+
 def first_5_digits(expr: pl.Expr) -> pl.Expr:
     # Garde seulement les 5 premiers chiffres
-    return expr.str.extract(r'^(\d{5})')
+    return expr.str.extract(r"^(\d{5})")
 
 
-TRANSFORMATIONS = {"clean_spaces": clean_spaces, "to_upper": to_upper, "first_5_digits": first_5_digits}
+TRANSFORMATIONS = {
+    "clean_spaces": clean_spaces,
+    "to_upper": to_upper,
+    "first_5_digits": first_5_digits,
+}
 
 
-def text_format_remediation(df: DataFrame, columns: list[str], regex: str, transformation: str) -> DataFrame:
+def text_format_remediation(
+    df: DataFrame, columns: list[str], regex: str, transformation: str
+) -> DataFrame:
     """
     Applique `transformation` aux valeurs de `columns` qui ne respectent pas le regex.
     On ne modifie pas les autres valeurs.

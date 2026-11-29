@@ -9,9 +9,11 @@ from remediation.conformite import text_format_remediation
 
 
 @task()
-def conformite_format_remediation(cfg: CONFORMITE_FMT_TYPE, transformations: dict[str, str], data_dir: Path) -> None:
+def conformite_format_remediation(
+    cfg: CONFORMITE_FMT_TYPE, transformations: dict[str, str], data_dir: Path
+) -> None:
     for name, patterns in cfg.items():
-        df = DfReader(data_dir/f"{name}.parquet", FileType.PARQUET).read()
+        df = DfReader(data_dir / f"{name}.parquet", FileType.PARQUET).read()
 
         for columns, regex in patterns:
             if regex in transformations:

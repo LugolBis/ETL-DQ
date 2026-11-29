@@ -9,6 +9,6 @@ from orchestration.dags.cfg.conformite import (
 CONFORMITE_FMT_REM_CFG = {
     ADRESSE_PARIS_REGEX: "clean_spaces",
     ADRESSE_EVRY_REGEX: "clean_spaces",
-    NOM_RUE_REGEX : "to_upper",
-    CODE_POSTAL_REGEX: 'first_5_digits'
+    NOM_RUE_REGEX: "to_upper",
+    CODE_POSTAL_REGEX: "first_5_digits",
 }
