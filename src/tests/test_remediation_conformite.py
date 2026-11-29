@@ -3,9 +3,10 @@ import polars as pl
 from orchestration.dags.cfg.conformite import (
     ADRESSE_PARIS_REGEX,
     CODE_POSTAL_REGEX,
+    CSP_CATEGORIES,
     NOM_RUE_REGEX,
 )
-from remediation.conformite import text_format_remediation
+from remediation.conformite import label_remediation, text_format_remediation
 
 
 class TestRemediationConformite:
@@ -51,3 +52,24 @@ class TestRemediationConformite:
         assert df_res["Code_Postal"].to_list() == [75010, 75010]
         # Vérifie que le type n'a pas changé
         assert df_res.schema == df.schema
+
+    def test_label_remediation(self):
+        # La même CSP, une fois mal écrite et une fois au bon libellé
+        # (1re CSP de population1), et une valeur qui n'est pas une CSP
+        df = pl.DataFrame(
+            {
+                "CSP": [
+                    "Cadre",
+                    "Cadres et professions intellectuelles supérieures",
+                    "Etudiant",
+                ]
+            }
+        )
+
+        df_res = label_remediation(df, ["CSP"], CSP_CATEGORIES)
+
+        assert df_res["CSP"].to_list() == [
+            "Cadres et professions intellectuelles supérieures",
+            "Cadres et professions intellectuelles supérieures",
+            "Etudiant",
+        ]

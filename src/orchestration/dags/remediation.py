@@ -4,7 +4,7 @@ import pendulum
 from airflow.providers.standard.operators.empty import EmptyOperator
 from airflow.sdk import dag
 
-from orchestration.dags.cfg.conformite import CONFORMITE_FMT_CFG
+from orchestration.dags.cfg.conformite import CONFORMITE_FMT_CFG, CONFORMITE_LABEL_CFG
 from orchestration.dags.cfg.remediation.completude import COMPLETUDE_REM_CFG
 from orchestration.dags.cfg.remediation.conformite import CONFORMITE_FMT_REM_CFG
 from orchestration.dags.cfg.remediation.unicite import UNICITE_RAW_CFG
@@ -12,7 +12,10 @@ from orchestration.tasks.enums import FileType
 from orchestration.tasks.load.helpers import SEPARATOR
 from orchestration.tasks.models import DfReader, DfWriter
 from orchestration.tasks.remediation.completude import completude_remediation
-from orchestration.tasks.remediation.conformite import conformite_format_remediation
+from orchestration.tasks.remediation.conformite import (
+    conformite_format_remediation,
+    conformite_label_remediation,
+)
 from orchestration.tasks.remediation.heterogeneite import (
     heterogeneite_remediation,
 )
@@ -44,6 +47,8 @@ def data_quality_remediation():
     task_conformite = conformite_format_remediation(
         CONFORMITE_FMT_CFG, CONFORMITE_FMT_REM_CFG, DATA_DIR
     )
+
+    task_conformite_label = conformite_label_remediation(CONFORMITE_LABEL_CFG, DATA_DIR)
 
     cfg_unicite: UNICITE_REM_INPUT = [
         (
@@ -112,7 +117,15 @@ def data_quality_remediation():
     )
 
     # Task Chaining
-    start >> task_conformite >> task_heterogeneite >> task_unicite >> task_completude >> end
+    (
+        start
+        >> task_conformite
+        >> task_conformite_label
+        >> task_heterogeneite
+        >> task_unicite
+        >> task_completude
+        >> end
+    )
 
 
 dag_instance = data_quality_remediation()
