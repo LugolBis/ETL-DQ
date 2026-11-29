@@ -489,25 +489,52 @@
   $("Métrique", "Source", "Règle") succ ("Métrique", "Source") succ ("Métrique")$.
 ]
 
+#slide(title: "Analyses & BI - Dashboard Superset")[
+  #align(center)[#image("../img/dashboard.png")]
+]
+
 #title-slide[Amélioration de la Qualité de Données]
 
 #dq-slide("Solutions d'amélioration par facette")[
   #table(
-    columns: (auto, 1fr),
+    columns: (auto, auto, 1fr),
     inset: 10pt,
     stroke: 0.5pt + luma(170),
     align: left + horizon,
     fill: (x, y) => if y == 0 { luma(232) },
-    [*Facette*], [*Solution*],
-    [Conformité : format], [Suite d'opérations $theta_p$ appliquée aux tuples fautifs],
-    [Conformité : labels], [SLM de classification fine-tuné, génération contrainte aux labels],
-    [Conformité : intervalles], [Permutation, sinon arrondi (seuil $s_a$), sinon `NULL`],
-    [Conformité : clés étrangères], [Jointure par similarité $>= s_s$],
-    [Hétérogénéité : dispersion], [Régression Theil-Sen sur les quantiles, facteurs connus $cal("FC")$],
-    [Hétérogénéité : RP], [Facteur $z in Z$ et opérateur $times$ ou $div$, vote au niveau du lot],
-    [Complétude], [MICE (quantitatif), GAN (catégoriel)],
-    [Unicité], [Dépendances fonctionnelles approx. (TANE), un survivant par cluster],
-    [Cohérence], [Filtrage des colonnes incohérentes],
+    [*Facette*], [*Métrique*], [*Solution*],
+    table.cell(rowspan: 4)[Conformité],
+    [Format],
+    [Suite d'opérations $theta_p$ appliquée aux tuples fautifs],
+    [Labels], [SLM de classification fine-tuné, génération contrainte aux labels],
+    [Intervalles], [Permutation, sinon arrondi (seuil $s_a$), sinon `NULL`],
+    [Clés étrangères], [Jointure par similarité $>= s_s$],
+    table.cell(rowspan: 2)[Hétérogénéité],
+    [Dispersion],
+    [Régression Theil-Sen sur les quantiles, facteurs connus $cal("FC")$],
+    [RP], [Facteur $z in Z$ et opérateur $times$ ou $div$, vote au niveau du lot],
+    [Cohérence], [], [Filtrage des colonnes incohérentes],
+  )
+]
+#dq-slide("Solutions d'amélioration par facette")[
+  #table(
+    columns: (auto, auto, 1fr),
+    inset: 10pt,
+    stroke: 0.5pt + luma(170),
+    align: left + horizon,
+    fill: (x, y) => if y == 0 { luma(232) },
+    [*Facette*], [*Métrique*], [*Solution*],
+    [Complétude],
+    [],
+    [
+      MICE (quantitatif), GAN (catégoriel)\
+      Seul MICE a été utilisée en raison de l'absence de données catégorielles dont la complétude absolue est nécessaire.
+    ],
+
+    [Unicité],
+    [],
+    [Dépendances fonctionnelles approximative (TANE), on utilise les données invalides identifiées par le processus d'évaluation de la qualité des données afin de réduire l'espace de recherche en élaguant les sous arbres du treillis.\
+      Un noeud $X = "LHS" union A$ n'est généré que s'il existe $K in C$ tel que $X subset.eq K$, avec $K$ l'ensemble des clés candidates invalides.],
   )
 ]
 
@@ -545,7 +572,7 @@
   *Problèmes ouverts* :
   - *Cohérence* :
     - Détection limitée quand les distributions de $x$ et $y$ divergent fortement (ex. `poids_kg` $->$ `dosage_mg`, seule la relation `dosage_mg` $->$ `poids_kg` est détectée)
-    - Choix du paramètre `perplexity` de _t-SNE_ à partir du nombre de lignes
+    - Choix et impact des hyper paramètres pour _t-SNE_, _Theil-Sen_ et _MICE_
     - Nombre de dimensions des embeddings : équilibre entre temps d'exécution contre précision
     - Détection _column oriented_ contre amélioration _row oriented_
 
