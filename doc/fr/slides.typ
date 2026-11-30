@@ -579,6 +579,15 @@
   )
 ]
 
+#slide(title: "Évolution des scores après chaque amélioration")[
+  #align(center)[#image("../img/evolution_amelioration.png", height: 78%)]
+  #align(center)[
+    #text(size: 15pt)[
+      Origine $->$ Format $->$ Labels $->$ Hétérogénéité $->$ Unicité $->$ Complétude
+    ]
+  ]
+]
+
 #slide(title: "Problèmes ouverts et perspectives")[
   *Problèmes ouverts* :
   - *Cohérence* :
