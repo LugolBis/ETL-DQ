@@ -772,8 +772,8 @@ $$
 
 - Ensemble fini de données (labels) :
   + Concept :\
-    Fine-tuner un SLM de classification à partir de l'ensemble des labels acceptés $`X`$ et des données valides. L'utilisation d'un modèle dont la génération est contrainte à un espace $`\mathbb{R}^{|X|}`$ (comme _JEV_), permet de calculer une probabilité d'appartenance de $`x`$ à chaque classe $`y \in X`$, donc $`\hat{y} \in [0;1]^{|X|}`$.\
-    On contraint ainsi la phase d'inférence pour assurer la conformité de la réponse.
+    Substitution des valeurs invalides à l'aide d'un processus de nettoyage et de substitutions reposant sur une distance d'édition (ex. _Levenshtein_).\
+    Fine-tuner un SLM de classification à partir de l'ensemble des labels acceptés $`X`$ et des données valides. L'utilisation d'un modèle dont la génération est contrainte à un espace $`\mathbb{R}^{|X|}`$ (comme _JEV_), permet de calculer une probabilité d'appartenance de $`x`$ à chaque classe $`y \in X`$, donc $`\hat{y} \in [0;1]^{|X|}`$. On contraint ici la phase d'inférence pour assurer la conformité de la réponse.
 
 - Validité d'intervalles de données :
   + Concept :\
