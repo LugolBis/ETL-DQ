@@ -520,30 +520,32 @@
     [Clés étrangères], [Jointure par similarité $>= s_s$],
     table.cell(rowspan: 2)[Hétérogénéité],
     [Dispersion],
-    [Régression Theil-Sen sur les quantiles, facteurs connus $cal("FC")$],
+    [
+      Régression Theil-Sen sur les quantiles, facteurs connus $cal("FC")$.\
+      La présence d'un outlier impacte les quantiles et peut entraîner un $R^2$ négatif, illustrant à la fois la capacité de détection des anomalies et la limite de l'approche Theil-Sen, comme le montre la courbe ci-après.
+    ],
     [RP], [Facteur $z in Z$ et opérateur $times$ ou $div$, vote au niveau du lot],
-    [Cohérence], [], [Filtrage des colonnes incohérentes],
   )
 ]
 #dq-slide("Solutions d'amélioration par facette")[
   #table(
-    columns: (auto, auto, 1fr),
+    columns: (auto, 1fr),
     inset: 10pt,
     stroke: 0.5pt + luma(170),
     align: left + horizon,
     fill: (x, y) => if y == 0 { luma(232) },
-    [*Facette*], [*Métrique*], [*Solution*],
+    [*Facette*], [*Solution*],
     [Complétude],
-    [],
     [
       MICE (quantitatif), GAN (catégoriel)\
       Seul MICE a été utilisée en raison de l'absence de données catégorielles dont la complétude absolue est nécessaire.
     ],
 
     [Unicité],
-    [],
     [Dépendances fonctionnelles approximative (TANE), on utilise les données invalides identifiées par le processus d'évaluation de la qualité des données afin de réduire l'espace de recherche en élaguant les sous arbres du treillis.\
       Un noeud $X = "LHS" union A$ n'est généré que s'il existe $K in C$ tel que $X subset.eq K$, avec $K$ l'ensemble des clés candidates invalides.],
+
+    [Cohérence], [Filtrage des colonnes incohérentes],
   )
 ]
 
