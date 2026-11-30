@@ -68,8 +68,13 @@
     #grid(
       columns: (1fr, 0.9fr),
       gutter: 1em,
+      align: (left + horizon, right + horizon),
       [
-        Loïc Desmarès, Ahmad Athoum, Cyrus Noukpozounkou et Mohamed Anis Yaici\
+        Loïc Desmarès\
+        Ahmad Hatoum\
+        Cyrus Noukpozounkou\
+        Mohamed Anis Yaici\
+        #v(0.3em)
         #link("https://github.com/LugolBis/ETL-DQ")
       ],
       [
@@ -506,7 +511,11 @@
     table.cell(rowspan: 4)[Conformité],
     [Format],
     [Suite d'opérations $theta_p$ appliquée aux tuples fautifs],
-    [Labels], [SLM de classification fine-tuné, génération contrainte aux labels],
+    [Labels],
+    [
+      Label le plus proche mot à mot (Levenshtein, seuil $0.8$), sinon inchangé.\
+      SLM envisageable sur des données plus variées.
+    ],
     [Intervalles], [Permutation, sinon arrondi (seuil $s_a$), sinon `NULL`],
     [Clés étrangères], [Jointure par similarité $>= s_s$],
     table.cell(rowspan: 2)[Hétérogénéité],
