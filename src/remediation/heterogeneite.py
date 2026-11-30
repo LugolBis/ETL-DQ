@@ -1,4 +1,3 @@
-
 import numpy as np
 import polars as pl
 from sklearn.linear_model import TheilSenRegressor
@@ -168,6 +167,13 @@ def ameliorer_dispersion(
         facteur,
         decalage,
     )
+
+    # Refuser une transformation qui cree des consommations
+    # negatives ou des valeurs non finies.
+    valeurs = df_corrige[colonne].drop_nulls().to_numpy()
+
+    if not np.all(np.isfinite(valeurs)) or np.any(valeurs < 0):
+        return df_source1.clone(), "aucune_correction"
 
     return df_corrige, methode
 

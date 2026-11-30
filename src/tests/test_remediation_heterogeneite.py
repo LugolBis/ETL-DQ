@@ -135,11 +135,54 @@ class TestRemediationHeterogeneite:
             500.0,
         ]
 
+    # 7. NOUVEAU TEST :
+    # Refuser une transformation qui cree des consommations negatives
+    def test_refuser_consommations_negatives(self, monkeypatch):
+        paris = pl.DataFrame({
+            "NB_KW_Jour": [10.0, 20.0, 30.0]
+        })
+
+        evry = pl.DataFrame({
+            "NB_KW_Jour": [10.0, 20.0, 30.0]
+        })
+
+        # Simuler un bon R2, mais une transformation invalide :
+        # x_corrige = x - 20
+        #
+        # 10 devient -10
+        # 20 devient 0
+        # 30 devient 10
+        monkeypatch.setattr(
+            "remediation.heterogeneite.estimer_theil_sen",
+            lambda *args: (1.0, -20.0, 0.99),
+        )
+
+        corrige, methode = ameliorer_dispersion(
+            paris,
+            evry,
+            "NB_KW_Jour",
+            facteurs_connus=[],
+            seuil_proximite=0.05,
+        )
+
+        # La correction doit etre refusee
+        assert methode == "aucune_correction"
+
+        # Les valeurs originales doivent etre conservees
+        assert corrige["NB_KW_Jour"].to_list() == [
+            10.0,
+            20.0,
+            30.0,
+        ]
+
+        # Aucune consommation negative
+        assert (corrige["NB_KW_Jour"] < 0).sum() == 0
+
     # ========================================================
     # PARTIE 2 : TESTS DU RATIO DE POSITION
     # ========================================================
 
-    # 7. Tester la detection des ratios atypiques
+    # 8. Tester la detection des ratios atypiques
     def test_reperer_ratios_atypiques(self):
         df = pl.DataFrame({
             "Salaire_Min": [1500, 1500, 1500],
@@ -152,7 +195,7 @@ class TestRemediationHeterogeneite:
         assert atypiques.height == 1
         assert atypiques["row_id"].to_list() == [0]
 
-    # 8. Tester une conversion du ratio de position
+    # 9. Tester une conversion du ratio de position
     def test_tester_conversion_rp(self):
         resultat = verifier_conversion_rp(
             1500,
@@ -165,7 +208,7 @@ class TestRemediationHeterogeneite:
 
         assert resultat is True
 
-    # 9. Tester le choix d'un facteur commun
+    # 10. Tester le choix d'un facteur commun
     def test_choisir_facteur_rp(self):
         df = pl.DataFrame({
             "Salaire_Min": [1500, 1500, 1500],
@@ -182,7 +225,7 @@ class TestRemediationHeterogeneite:
 
         assert resultat == (12, "diviser", 2, 2)
 
-    # 10. Tester l'application d'un facteur
+    # 11. Tester l'application d'un facteur
     def test_appliquer_facteur_rp(self):
         df = pl.DataFrame({
             "Salaire_Min": [1500, 1500, 1500],
@@ -210,7 +253,7 @@ class TestRemediationHeterogeneite:
             3500,
         ]
 
-    # 11. Tester le processus complet du ratio de position
+    # 12. Tester le processus complet du ratio de position
     def test_ameliorer_ratio_position(self):
         df = pl.DataFrame({
             "Salaire_Min": [1500, 1500, 1500],
@@ -236,7 +279,7 @@ class TestRemediationHeterogeneite:
             3500.0,
         ]
 
-    # 12. Tester le refus d'une correction insuffisante
+    # 13. Tester le refus d'une correction insuffisante
     def test_refuser_correction_rp(self):
         df = pl.DataFrame({
             "Salaire_Min": [1500, 1500, 1500],
