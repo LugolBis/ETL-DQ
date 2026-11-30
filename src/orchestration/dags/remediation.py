@@ -114,6 +114,7 @@ def data_quality_remediation():
             ),
         ],
         autoriser_ecriture=True,
+        df_journal=DfWriter(DQ_DIR / "remediation_log.parquet", FileType.PARQUET),
     )
 
     # Task Chaining

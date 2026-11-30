@@ -7,6 +7,8 @@ from polars import DataFrame
 
 from orchestration.tasks.load.helpers import union_dyn
 from orchestration.tasks.models import DfReader, DfWriter
+from orchestration.tasks.remediation.journal import append_journal, journal_writer
+from remediation.journal import ALL_COLUMNS, journal_entries
 from remediation.unicite import deduplicate
 
 
@@ -45,8 +47,10 @@ def unicite_remediation(cfg: UNICITE_REM_INPUT, data_dir: Path) -> None:
             else:
                 sources.append((df_r.read(), src_name))
 
+        df_union = union_dyn(sources, data_dir)
+
         dedup_res = deduplicate(
-            union_dyn(sources, data_dir),
+            df_union,
             df_rerr.read(),
             source,
             **vars(dedup_cfg),
@@ -59,3 +63,14 @@ def unicite_remediation(cfg: UNICITE_REM_INPUT, data_dir: Path) -> None:
 
         if len(dedup_res.dfas) > 0:
             df_w.write(dedup_res.deduped)
+
+            append_journal(
+                journal_writer(data_dir),
+                journal_entries(
+                    source,
+                    "Unicité",
+                    "deduplication_dfa",
+                    {ALL_COLUMNS: df_union.height - dedup_res.deduped.height},
+                    df_union.height,
+                ),
+            )

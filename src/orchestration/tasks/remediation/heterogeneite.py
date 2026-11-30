@@ -4,10 +4,12 @@ from collections.abc import Sequence
 from airflow.sdk import task
 
 from orchestration.tasks.models import DfReader, DfWriter
+from orchestration.tasks.remediation.journal import append_journal
 from remediation.heterogeneite import (
     ameliorer_dispersion,
     ameliorer_ratio_position,
 )
+from remediation.journal import count_changes, journal_entries
 
 
 # Configuration des corrections de dispersion
@@ -40,12 +42,16 @@ def heterogeneite_remediation(
     cfg_dispersion: DISPERSION_REM_INPUT,
     cfg_ratio: RATIO_REM_INPUT,
     autoriser_ecriture: bool = False,
+    df_journal: DfWriter | None = None,
 ) -> None:
     """
     Executer la remediation de l'heterogeneite.
 
     Par defaut, les corrections sont simulees :
     aucun fichier n'est ecrit.
+
+    Si `df_journal` est fourni, le nombre de valeurs modifiees est ajoute au
+    journal de remediation (0 si rien n'a ete ecrit).
     """
 
     # ========================================================
@@ -78,11 +84,27 @@ def heterogeneite_remediation(
         print(f"Methode proposee : {methode}")
 
         # Ecrire uniquement si l'ecriture est autorisee
-        if autoriser_ecriture and methode != "aucune_correction":
+        ecrit = autoriser_ecriture and methode != "aucune_correction"
+
+        if ecrit:
             ecrivain.write(df_corrige)
             print("Fichier corrige enregistre.")
         else:
             print("Aucune ecriture effectuee.")
+
+        if df_journal is not None:
+            append_journal(
+                df_journal,
+                journal_entries(
+                    lecteur_source1.path.stem,
+                    "Hétérogénéité",
+                    methode,
+                    count_changes(df_source1, df_corrige, [colonne])
+                    if ecrit
+                    else {colonne: 0},
+                    df_source1.height,
+                ),
+            )
 
     # ========================================================
     # PARTIE 2 : RATIO DE POSITION
@@ -112,8 +134,24 @@ def heterogeneite_remediation(
         print(f"Lignes ameliorables : {nombre} / {total}")
 
         # Ecrire uniquement si l'ecriture est autorisee
-        if autoriser_ecriture and methode != "aucune_correction":
+        ecrit = autoriser_ecriture and methode != "aucune_correction"
+
+        if ecrit:
             ecrivain.write(df_corrige)
             print("Fichier corrige enregistre.")
         else:
             print("Aucune ecriture effectuee.")
+
+        if df_journal is not None:
+            append_journal(
+                df_journal,
+                journal_entries(
+                    lecteur_salaires.path.stem,
+                    "Hétérogénéité",
+                    methode,
+                    count_changes(df_salaires, df_corrige, [colonne])
+                    if ecrit
+                    else {colonne: 0},
+                    df_salaires.height,
+                ),
+            )
