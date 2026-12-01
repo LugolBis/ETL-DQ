@@ -93,7 +93,7 @@
 
 //  Introduction
 #slide(title: "Introduction")[
-  Nous nous intéressons ici aux enjeux suivant des *Systèmes de médiation* :
+  Nous nous intéressons ici aux enjeux suivants des *Systèmes de médiation* :
   - Évaluation de la Qualité de données
   - Intégration d'une solution de *BI* pour analyser les métriques
   - Amélioration de la Qualité de données
@@ -107,6 +107,10 @@
 
 #slide(title: "Introduction - Système de médiation")[
   #align(center)[#image("../img/ms_gs.png")]
+]
+
+#slide(title: "Introduction - Pipeline Airflow")[
+  #align(center + horizon, image("../img/pipeline.png", width: 100%))
 ]
 
 #slide(title: "Introduction - Notations communes")[
@@ -124,7 +128,7 @@
 // DQ - Conformité
 #title-slide[Conformité]
 
-#dq-slide("Conformité - Format des chaînes")[
+#dq-slide("Conformité - Format des chaînes", size: 17pt)[
   *Concept* : évaluer par expression régulière le format des chaînes de caractères.
 
   Soit $P$ un ensemble de patterns des formats attendus pour le sous ensemble de colonnes $C'$ :
@@ -151,7 +155,7 @@
   #dq-score[$phi_p ("Adresse", R) = 1/2 = 0.5$]
 ]
 
-#dq-slide("Conformité - Ensemble fini de labels")[
+#dq-slide("Conformité - Ensemble fini de labels", size: 17pt)[
   *Concept* : l'ensemble des valeurs d'un attribut appartient à un ensemble prédéfini de labels $L$.
 
   $ phi_L (c, R) = 1/N sum_(t in R) bb(1)[t[c] in L] $
@@ -413,46 +417,74 @@
 ]
 
 #dq-slide("Cohérence - Distribution groupée des colonnes")[
-  Afin de supporter des données multidimentionnelles on propose deux approches pour projeter les données textuelles sur un espace 2D (et ainsi pouvoir calculer des distances) :
+  Afin de supporter des données multidimensionnelles on propose deux approches pour projeter les données textuelles sur un espace 2D (et ainsi pouvoir calculer des distances) :
 
-  - On calcule une matrice de dissimilarité $D$ avec une distance d'Édition entre l'ensemble des valeurs textuelles d'un ensmeble $X$, puis on utilise l'algorithme _t-SNE_ pour générer des embeddings à partir de $D$.
+  - On calcule une matrice de dissimilarité $D$ avec une distance d'Édition entre l'ensemble des valeurs textuelles d'un ensemble $X$, puis on utilise l'algorithme _t-SNE_ pour générer des embeddings à partir de $D$.
 
-  - On utilise un _SLM_ (Small Langage Model) pour générer les embeddings des données textuelles.
+  - On utilise un _SLM_ (Small Language Model) pour générer les embeddings des données textuelles.
 ]
 
-#dq-slide("Cohérence - Distribution groupée des colonnes exemple")[
+#let co-card(title, verdict, rows, metrics, score) = block(
+  width: 100%,
+  height: 8cm,
+  inset: 10pt,
+  radius: 4pt,
+  stroke: 0.6pt + luma(160),
+  [
+    #text(size: 17pt)[*#title*] #h(1fr) #verdict
+    #v(0.2em)
+    #table(
+      columns: (1fr, 1fr),
+      inset: 5pt,
+      align: center + horizon,
+      stroke: (x, y) => (
+        left: if x > 0 { 0.6pt + luma(170) },
+        top: if y > 0 { 0.5pt + luma(215) },
+      ),
+      fill: (x, y) => if y == 0 { luma(232) } else if rows.at(y - 1).at(2) { rgb("#ffebee") },
+      [*Code postal* ($y$)], [*`NB_KW_Jour`* ($x$)],
+      ..rows.map(r => (raw(r.at(0)), if r.at(2) { text(fill: dq-red, weight: "bold", r.at(1)) } else { r.at(1) })).flatten(),
+    )
+    #v(1fr)
+    #text(size: 14pt)[#metrics]
+    #h(1fr)
+    #text(size: 14pt)[#score]
+  ],
+)
+
+#dq-slide("Cohérence - Distribution groupée des colonnes exemple", size: 16pt)[
   #dq-box[
-    $R$ = `Source1.Consommation`, #h(1em) $(x, y) = ("NB_KW_Jour", "Code_Postal")$, #h(1em) seuils : $M_1 > 1/2$, $M_2 <= 5$, $M_3 <= 10$
+    $R$ = `Source1.Consommation`, #h(1em) $(x, y) = ("NB_KW_Jour", "Code_Postal")$ \
+    Seuils : $M_1 > 1/2$, #h(0.5em) $M_2 <= 5$, #h(0.5em) $M_3 <= 10$
   ]
-
-  #dq-table(
-    ("Jeu", [Groupes ($y$ : valeurs de $x$)], [$M_1$], [$M_2$], [$M_3$], "Verdict"),
-    (
-      (
-        true,
-        [$D_1$],
-        [`75004` : $\{10, 11, 12\}$ · `75005` : $\{20, 21, 22\}$ · `91000` : $\{30, 31, 32\}$],
-        [0.99],
-        [1.00],
-        [2.11],
-        dq-ok,
-      ),
-      (
-        false,
-        [$D_2$],
-        [`75001` : $\{10, 10\}$ · `75002` : $\{30, 30\}$ · `75003` : $\{50, 50\}$ · `75004` : $\{70, 70\}$ · `75005` : $\{90, 90\}$ · `91000` : $\{5, 95\}$],
-        [0.66],
-        [6.00],
-        [1.79],
-        [#dq-ko \ $M_2 > 5$],
-      ),
+  #v(0.3em)
+  #grid(
+    columns: (1fr, 1fr),
+    column-gutter: 1em,
+    align: top,
+    co-card(
+      [$D_1$],
+      dq-ok,
+      (("75004", [10, 11, 12], false), ("75005", [20, 21, 22], false), ("91000", [30, 31, 32], false)),
+      [$M_1 = 0.99$, $M_2 = 1.00$, $M_3 = 2.11$],
+      [$phi_"coherence" = 1$],
     ),
-    cols: (auto, 1fr, auto, auto, auto, auto),
-    size: 14pt,
+    co-card(
+      [$D_2$],
+      dq-ko,
+      (
+        ("75001", [10, 10], false),
+        ("75002", [30, 30], false),
+        ("75003", [50, 50], false),
+        ("75004", [70, 70], false),
+        ("75005", [90, 90], false),
+        ("91000", [5, 95], true),
+      ),
+      [$M_1 = 0.66$, #text(fill: dq-red)[$M_2 = 6.00 > 5$], $M_3 = 1.79$],
+      [$phi_"coherence" = 0$],
+    ),
   )
-
-  #dq-score[$D_1$ : $phi_"coherence" = 1/1 = 1$ #h(2em) $D_2$ : $phi_"coherence" = 0/1 = 0$]
-
+  #v(1fr)
   $M_1 > 1/2$ dans les deux cas : la règle candidate $y -> x$ est détectée, mais seul $D_1$ la respecte dans chaque sous-groupe.
 ]
 
@@ -483,8 +515,8 @@
   )
 ]
 
-#slide(title: "Analyses & BI - Dashboard et Méta-Modèle")[
-  *Méta-Modèle* : les métriques de qualité de données sont stockées par _Métrique_, _Règle_ et timestamp, permettant des analyses au plus fin niveau de granularité. On conserve les données historique avec une stratégie *append-only*.
+#slide(title: "Analyses & BI - Stockage et agrégation des métriques")[
+  *Méta-Modèle* : les métriques de qualité de données sont stockées par _Métrique_, _Règle_ et timestamp, permettant des analyses au plus fin niveau de granularité. On conserve les données historiques avec une stratégie *append-only*.
 
   *BI* : Les métriques sont normalisées au travers d'une vue et exposées aux Dashboards *Superset*. On applique une agrégation sur la dernière version $V^*$ (moyenne simple) :
 
@@ -494,16 +526,23 @@
   $("Métrique", "Source", "Règle") succ ("Métrique", "Source") succ ("Métrique")$.
 ]
 
+#slide(title: "Analyses & BI - Méta-Modèle")[
+  #align(center + horizon)[
+    #image("../img/meta_modele.png", width: 100%)
+    #dq-note[Version simplifiée : voir le méta-modèle complet dans le rapport.]
+  ]
+]
+
 #slide(title: "Analyses & BI - Dashboard Superset")[
   #align(center)[#image("../img/dashboard.png")]
 ]
 
 #title-slide[Amélioration de la Qualité de Données]
 
-#dq-slide("Solutions d'amélioration par facette")[
+#dq-slide("Solutions d'amélioration par facette", size: 16pt)[
   #table(
     columns: (auto, auto, 1fr),
-    inset: 10pt,
+    inset: 7pt,
     stroke: 0.5pt + luma(170),
     align: left + horizon,
     fill: (x, y) => if y == 0 { luma(232) },
@@ -522,15 +561,15 @@
     [Dispersion],
     [
       Régression Theil-Sen sur les quantiles, facteurs connus $cal("FC")$.\
-      La présence d'un outlier impacte les quantiles et peut entraîner un $R^2$ négatif, illustrant à la fois la capacité de détection des anomalies et la limite de l'approche Theil-Sen, comme le montre la courbe ci-après.
+      La présence d'un outlier impacte les quantiles et peut entraîner un $R^2$ négatif, illustrant à la fois la capacité de détection des anomalies et la limite de l'approche Theil-Sen, comme le montre la courbe d'évolution des scores.
     ],
     [RP], [Facteur $z in Z$ et opérateur $times$ ou $div$, vote au niveau du lot],
   )
 ]
-#dq-slide("Solutions d'amélioration par facette")[
+#dq-slide("Solutions d'amélioration par facette", size: 16pt)[
   #table(
     columns: (auto, 1fr),
-    inset: 10pt,
+    inset: 7pt,
     stroke: 0.5pt + luma(170),
     align: left + horizon,
     fill: (x, y) => if y == 0 { luma(232) },
@@ -538,12 +577,12 @@
     [Complétude],
     [
       MICE (quantitatif), GAN (catégoriel)\
-      Seul MICE a été utilisée en raison de l'absence de données catégorielles dont la complétude absolue est nécessaire.
+      Seul MICE a été utilisé en raison de l'absence de données catégorielles dont la complétude absolue est nécessaire.
     ],
 
     [Unicité],
-    [Dépendances fonctionnelles approximative (TANE), on utilise les données invalides identifiées par le processus d'évaluation de la qualité des données afin de réduire l'espace de recherche en élaguant les sous arbres du treillis.\
-      Un noeud $X = "LHS" union A$ n'est généré que s'il existe $K in C$ tel que $X subset.eq K$, avec $K$ l'ensemble des clés candidates invalides.],
+    [Dépendances fonctionnelles approximatives (TANE), on utilise les données invalides identifiées par le processus d'évaluation de la qualité des données afin de réduire l'espace de recherche en élaguant les sous-arbres du treillis.\
+      Un nœud $X = "LHS" union A$ n'est généré que s'il existe $K in C$ tel que $X subset.eq K$, avec $K$ l'ensemble des clés candidates invalides.],
 
     [Cohérence], [Filtrage des colonnes incohérentes],
   )
@@ -579,20 +618,59 @@
   )
 ]
 
+#let ev-up(d) = text(fill: dq-green, weight: "bold")[+#d]
+#let ev-eq = text(fill: luma(110), weight: "bold")[=]
+
 #slide(title: "Évolution des scores après chaque amélioration")[
-  #align(center)[#image("../img/evolution_amelioration.png", height: 78%)]
-  #align(center)[
-    #text(size: 15pt)[
-      Origine $->$ Format $->$ Labels $->$ Hétérogénéité $->$ Unicité $->$ Complétude
-    ]
-  ]
+  #v(1fr)
+  #layout(size => context {
+    let iw = size.width * 0.6
+    let img = image("../img/evolution_amelioration.png", width: iw)
+    let h = measure(img).height
+    let rows = (
+      ([Conformité], [82,0 %], [92,0 %], ev-up[10,1]),
+      ([Unicité], [88,1 %], [95,2 %], ev-up[7,1]),
+      ([Cohérence], [62,2 %], [66,7 %], ev-up[4,4]),
+      ([Complétude], [92,9 %], [94,2 %], ev-up[1,3]),
+      ([Hétérogénéité], [50,0 %], [50,0 %], ev-eq),
+    )
+    grid(
+      columns: (iw, 1fr),
+      column-gutter: 1.2em,
+      row-gutter: 0.5em,
+      img,
+      block(height: h, {
+        set text(size: 15pt)
+        table(
+          columns: (1fr, auto, auto, auto),
+          rows: (1fr,) * 7,
+          inset: (x: 6pt, y: 0pt),
+          stroke: none,
+          align: (x, y) => if x == 0 { left + horizon } else { right + horizon },
+          fill: (x, y) => if y == 0 { luma(232) } else if y == 6 { luma(246) },
+          table.hline(stroke: 0.6pt + luma(150)),
+          [*Facette*], [*Avant*], [*Après*], [*Écart*],
+          table.hline(stroke: 0.6pt + luma(150)),
+          ..rows.flatten(),
+          table.hline(stroke: 0.6pt + luma(150)),
+          [*Moyenne*], [*75,1 %*], [*79,6 %*], ev-up[4,6],
+          table.hline(stroke: 0.6pt + luma(150)),
+        )
+      }),
+      align(center, text(size: 12pt, fill: luma(90))[
+        Origine $->$ Format $->$ Labels $->$ Hétérogénéité $->$ Unicité $->$ Complétude
+      ]),
+      align(center, text(size: 12pt, fill: luma(90))[Écart en points de pourcentage]),
+    )
+  })
+  #v(1fr)
 ]
 
 #slide(title: "Problèmes ouverts et perspectives")[
   *Problèmes ouverts* :
   - *Cohérence* :
     - Détection limitée quand les distributions de $x$ et $y$ divergent fortement (ex. `poids_kg` $->$ `dosage_mg`, seule la relation `dosage_mg` $->$ `poids_kg` est détectée)
-    - Choix et impact des hyper paramètres pour _t-SNE_, _Theil-Sen_ et _MICE_
+    - Choix et impact des hyperparamètres pour _t-SNE_, _Theil-Sen_ et _MICE_
     - Nombre de dimensions des embeddings : équilibre entre temps d'exécution contre précision
     - Détection _column oriented_ contre amélioration _row oriented_
 

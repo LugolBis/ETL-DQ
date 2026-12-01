@@ -47,3 +47,9 @@ Once everything is healthy, open the Airflow UI at **http://localhost:8080** (de
 
 > [!WARNING]
 > The Python code of Airflow Dags need to be in the folder `src/orchestration/dags/`.
+
+## Slides
+
+```bash
+typst compile --root doc --font-path doc/fonts --ignore-system-fonts doc/fr/slides.typ doc/fr/slides.pdf
+```
